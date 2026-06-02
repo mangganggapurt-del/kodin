@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="id" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Belajar Aksara Bali</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&amp;family=Noto+Sans+Balinese&amp;family=Poppins:wght@400;600&amp;display=swap" rel="stylesheet">
+  <style>
+    html, body { height: 100%; margin: 0; }
+    body {
+      font-family: 'Poppins', sans-serif;
+      overflow-y: auto;
+    }
+    .bg-bali {
+      position: relative;
+    }
+    .bg-bali::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse at 20% 80%, rgba(255,170,50,0.15) 0%, transparent 50%),
+        radial-gradient(ellipse at 80% 80%, rgba(255,170,50,0.15) 0%, transparent 50%),
+        radial-gradient(ellipse at 50% 100%, rgba(139,69,19,0.3) 0%, transparent 40%);
+      pointer-events: none;
+    }
+    .temple-silhouette {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 40%;
+      pointer-events: none;
+      opacity: 0.25;
+    }
+    .temple-silhouette svg { width: 100%; height: 100%; }
+    .aksara-card {
+      transition: all 0.2s ease;
+      cursor: pointer;
+      user-select: none;
+    }
+    .aksara-card:hover {
+      transform: scale(1.08);
+    }
+    .aksara-card:active {
+      transform: scale(0.95);
+    }
+    .aksara-card.playing {
+      animation: glow 0.5s ease-out;
+    }
+    @keyframes glow {
+      0% { transform: scale(1.1); }
+      100% { transform: scale(1); }
+    }
+    .aksara-text {
+      font-family: 'Noto Sans Balinese', serif;
+      font-size: 2rem;
+      line-height: 1;
+    }
+    .title-text {
+      font-family: 'Cinzel Decorative', serif;
+    }
+  </style>
+  <style>body { box-sizing: border-box; }</style>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js" type="text/javascript"></script>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+ <script src="/_sdk/telemetry_sdk.js"></script></head>
+ <body id="app-body" class="bg-bali h-full w-full">
+  <div class="temple-silhouette">
+   <svg viewbox="0 0 1200 400" preserveaspectratio="xMidYMax slice" fill="currentColor" id="temple-svg" class="text-amber-900"><path d="M100,400 L100,200 L120,180 L130,150 L125,130 L135,110 L130,90 L140,70 L135,50 L145,30 L140,20 L150,10 L160,20 L155,30 L165,50 L160,70 L170,90 L165,110 L175,130 L170,150 L180,180 L200,200 L200,400 Z" /> <path d="M1000,400 L1000,200 L1020,180 L1030,150 L1025,130 L1035,110 L1030,90 L1040,70 L1035,50 L1045,30 L1040,20 L1050,10 L1060,20 L1055,30 L1065,50 L1060,70 L1070,90 L1065,110 L1075,130 L1070,150 L1080,180 L1100,200 L1100,400 Z" /> <path d="M500,400 L500,280 L520,270 L530,240 L525,230 L535,210 L540,200 L550,190 L560,180 L570,170 L580,165 L590,162 L600,160 L610,162 L620,165 L630,170 L640,180 L650,190 L660,200 L665,210 L675,230 L670,240 L680,270 L700,280 L700,400 Z" /> <rect x="50" y="380" width="200" height="20" rx="2" /> <rect x="950" y="380" width="200" height="20" rx="2" /> <rect x="450" y="380" width="300" height="20" rx="2" /> <path d="M300,400 L300,320 L310,310 L315,290 L320,285 L325,270 L330,265 L335,250 L340,265 L345,270 L350,285 L355,290 L360,310 L370,320 L370,400 Z" /> <path d="M830,400 L830,320 L840,310 L845,290 L850,285 L855,270 L860,265 L865,250 L870,265 L875,270 L880,285 L885,290 L890,310 L900,320 L900,400 Z" />
+   </svg>
+  </div>
+  <div class="relative z-10 flex flex-col items-center w-full min-h-full py-8 px-4">
+   <h1 id="page-title" class="title-text text-3xl md:text-4xl text-amber-300 mb-2 text-center drop-shadow-lg">Belajar Aksara Bali</h1>
+   <p id="page-subtitle" class="text-amber-200/70 text-sm mb-6 text-center">Klik huruf untuk mendengar pelafalannya</p>
+   <div id="grid-container" class="w-full max-w-4xl bg-amber-50/10 backdrop-blur-sm border border-amber-400/20 rounded-2xl p-4 md:p-6">
+    <h2 id="section-title" class="text-amber-300/80 text-sm font-semibold uppercase tracking-widest mb-4 text-center">Aksara Wianjana</h2>
+    <div id="aksara-grid" class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-3 md:gap-4">
+    </div>
+   </div>
+  </div>
+  <script>
+    const aksaraData = [
+      { balinese: 'ᬳ', latin: 'Ha', speech: 'ha' },
+      { balinese: 'ᬦ', latin: 'Na', speech: 'na' },
+      { balinese: 'ᬘ', latin: 'Ca', speech: 'cha' },
+      { balinese: 'ᬭ', latin: 'Ra', speech: 'ra' },
+      { balinese: 'ᬓ', latin: 'Ka', speech: 'kah' },
+      { balinese: 'ᬤ', latin: 'Da', speech: 'da' },
+      { balinese: 'ᬢ', latin: 'Ta', speech: 'ta' },
+      { balinese: 'ᬲ', latin: 'Sa', speech: 'sa' },
+      { balinese: 'ᬯ', latin: 'Wa', speech: 'wa' },
+      { balinese: 'ᬮ', latin: 'La', speech: 'la' },
+      { balinese: 'ᬫ', latin: 'Ma', speech: 'mah' },
+      { balinese: 'ᬕ', latin: 'Ga', speech: 'ga' },
+      { balinese: 'ᬩ', latin: 'Ba', speech: 'ba' },
+      { balinese: 'ᬗ', latin: 'Nga', speech: 'nga' },
+      { balinese: 'ᬧ', latin: 'Pa', speech: 'pa' },
+      { balinese: 'ᬚ', latin: 'Ja', speech: 'ja' },
+      { balinese: 'ᬬ', latin: 'Ya', speech: 'ya' },
+      { balinese: 'ᬜ', latin: 'Nya', speech: 'nya' }
+    ];
+
+    const grid = document.getElementById('aksara-grid');
+
+    aksaraData.forEach(item => {
+      const card = document.createElement('div');
+      card.className = 'aksara-card flex flex-col items-center justify-center border rounded-xl py-4 px-2';
+      card.innerHTML = `
+        <span class="aksara-text">${item.balinese}</span>
+        <span class="aksara-label text-xs mt-2 font-semibold">${item.latin}</span>
+      `;
+      card.addEventListener('click', () => playAudio(item.speech, card));
+      grid.appendChild(card);
+    });
+
+    function playAudio(text, card) {
+      card.classList.remove('playing');
+      void card.offsetWidth;
+      card.classList.add('playing');
+      setTimeout(() => card.classList.remove('playing'), 500);
+
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = 'id-ID';
+        utterance.rate = 1.2;
+        utterance.pitch = 1;
+        utterance.volume = 1;
+        window.speechSynthesis.speak(utterance);
+      }
+    }
+
+    // Element SDK
+    const defaultConfig = {
+      page_title: 'Belajar Aksara Bali',
+      background_color: '#1a0a2e',
+      surface_color: '#44300a',
+      text_color: '#fcd34d',
+      primary_action: '#f59e0b',
+      font_family: 'Poppins',
+      font_size: 16
+    };
+
+    function applyStyles(config) {
+      const bgColor = config.background_color || defaultConfig.background_color;
+      const surfaceColor = config.surface_color || defaultConfig.surface_color;
+      const textColor = config.text_color || defaultConfig.text_color;
+      const actionColor = config.primary_action || defaultConfig.primary_action;
+      const font = config.font_family || defaultConfig.font_family;
+      const size = config.font_size || defaultConfig.font_size;
+
+      // Base layout styles
+      document.body.style.fontFamily = `${font}, sans-serif`;
+      document.getElementById('app-body').style.background = `linear-gradient(180deg, ${bgColor} 0%, #16213e 30%, #0f3460 60%, ${bgColor} 100%)`;
+
+      // Main titles and labels color configuration
+      const title = document.getElementById('page-title');
+      title.textContent = config.page_title || defaultConfig.page_title;
+      title.style.color = textColor;
+      title.style.fontSize = `${size * 2.25}px`;
+
+      document.getElementById('page-subtitle').style.color = `${textColor}b3`;
+      document.getElementById('section-title').style.color = textColor;
+
+      // Surface container styles
+      const container = document.getElementById('grid-container');
+      container.style.backgroundColor = `${surfaceColor}1a`;
+      container.style.borderColor = `${actionColor}33`;
+
+      // Background silhouettes colors
+      document.getElementById('temple-svg').style.color = surfaceColor;
+
+      // Cards responsive layout styles injection
+      document.querySelectorAll('.aksara-card').forEach(el => {
+        el.style.backgroundImage = `linear-gradient(to bottom, ${surfaceColor}66, ${surfaceColor}99)`;
+        el.style.borderColor = `${actionColor}4d`;
+        
+        // Active glow effects dynamic configurations
+        el.onmouseenter = () => {
+          el.style.boxShadow = `0 0 20px ${actionColor}99, 0 0 40px ${actionColor}4d`;
+        };
+        el.onmouseleave = () => {
+          el.style.boxShadow = 'none';
+        };
+      });
+
+      document.querySelectorAll('.aksara-text').forEach(el => {
+        el.style.color = textColor;
+      });
+
+      document.querySelectorAll('.aksara-label').forEach(el => {
+        el.style.color = actionColor;
+        el.style.fontSize = `${size * 0.75}px`;
+      });
+    }
+
+    window.elementSdk.init({
+      defaultConfig,
+      onConfigChange: async (config) => {
+        applyStyles(config);
+      },
+      mapToCapabilities: (config) => ({
+        recolorables: [
+          { get: () => config.background_color || defaultConfig.background_color, set: (v) => { config.background_color = v; window.elementSdk.setConfig({ background_color: v }); }},
+          { get: () => config.surface_color || defaultConfig.surface_color, set: (v) => { config.surface_color = v; window.elementSdk.setConfig({ surface_color: v }); }},
+          { get: () => config.text_color || defaultConfig.text_color, set: (v) => { config.text_color = v; window.elementSdk.setConfig({ text_color: v }); }},
+          { get: () => config.primary_action || defaultConfig.primary_action, set: (v) => { config.primary_action = v; window.elementSdk.setConfig({ primary_action: v }); }}
+        ],
+        borderables: [],
+        fontEditable: { get: () => config.font_family || defaultConfig.font_family, set: (v) => { config.font_family = v; window.elementSdk.setConfig({ font_family: v }); }},
+        fontSizeable: { get: () => config.font_size || defaultConfig.font_size, set: (v) => { config.font_size = v; window.elementSdk.setConfig({ font_size: v }); }}
+      }),
+      mapToEditPanelValues: (config) => new Map([
+        ['page_title', config.page_title || defaultConfig.page_title]
+      ])
+    });
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a04cf3a0de84aecd',t:'MTc4MDMwMzYyNg=='};var a=document.createElement('script');a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
